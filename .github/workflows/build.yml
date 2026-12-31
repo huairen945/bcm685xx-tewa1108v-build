@@ -17,6 +17,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-tools:
     name: Build Rust Tools (factory & migration-tools)
@@ -168,6 +172,7 @@ jobs:
           git -C feeds/bcm685xx checkout FETCH_HEAD
           ./scripts/feeds install -a
           cd ..
+          python3 builder/fix_patch_tabs.py
           python3 builder/patch_pon.py
           python3 builder/test_pon_diag.py
 
