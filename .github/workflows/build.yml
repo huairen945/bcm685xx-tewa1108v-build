@@ -157,10 +157,15 @@ jobs:
       - name: Clone bcm685xx-immortalwrt, update feeds & apply PON patch
         run: |
           set -euxo pipefail
-          git clone --depth 1 https://github.com/crysister/bcm685xx-immortalwrt.git openwrt
+          git init openwrt
+          git -C openwrt remote add origin https://github.com/crysister/bcm685xx-immortalwrt.git
+          git -C openwrt fetch --depth 1 origin dead9490f1c7af7833d1bf9b59b00f782b52aa60
+          git -C openwrt checkout FETCH_HEAD
           cd openwrt
           cp feeds.conf.default feeds.conf
           ./scripts/feeds update -a
+          git -C feeds/bcm685xx fetch --depth 1 origin b6fef76eda49ae7d3be26ab4fe7ebeaa57f9b522
+          git -C feeds/bcm685xx checkout FETCH_HEAD
           ./scripts/feeds install -a
           cd ..
           python3 builder/patch_pon.py
